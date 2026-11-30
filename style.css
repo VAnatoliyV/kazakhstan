@@ -88,7 +88,7 @@ body.idle { cursor: none; }
 .shadeB { background: linear-gradient(0deg, rgba(3,6,12,.9) 0%, rgba(3,6,12,.6) 28%, rgba(3,6,12,0) 50%); }
 .shadeT { background: linear-gradient(180deg, rgba(3,6,12,.75) 0%, rgba(3,6,12,0) 30%); }
 .stat .n.sm { font-size: 2.3vw; }
-#fs { position: fixed; top: 2vh; right: 1.6vw; z-index: 10; background: rgba(8,16,26,.6); color: #fff; border: 1px solid rgba(255,200,69,.4);
+#fs { position: fixed; top: 2vh; right: 1.6vw; z-index: 40; background: rgba(8,16,26,.6); color: #fff; border: 1px solid rgba(255,200,69,.4);
   border-radius: 999px; padding: .6vh 1vw; font: 600 .8vw var(--font); letter-spacing: .05em; cursor: pointer; transition: opacity .6s; }
 #fs:hover { background: rgba(255,200,69,.2); }
 body.idle #fs, :fullscreen #fs { opacity: 0; pointer-events: none; }
