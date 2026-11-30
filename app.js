@@ -1718,6 +1718,7 @@ function goTo(i, o = {}) {
 }
 let updateHexOnce = false;
 function nav(d) {
+  if (!started) return;
   if (tNow - lastNav < .35) return; lastNav = tNow;
   hint.classList.add('off');
   if (SLIDES[cur] && SLIDES[cur].detour) { goTo(9); return; }
@@ -1758,7 +1759,9 @@ const QL = [
   { name: 'low', pr: .75, bloom: false },
   { name: 'lowest', pr: .55, bloom: false }
 ];
-let qLevel = 0, qAuto = true;
+let qLevel = 0, qAuto = true, started = false;
+const startQ = document.getElementById('startQ');
+function showStartQ() { if (startQ) startQ.innerHTML = 'Quality: <b>' + QL[qLevel].name + '</b>' + (qAuto ? ' · auto' : ''); }
 const toast = document.createElement('div'); toast.id = 'qtoast'; document.body.appendChild(toast);
 let toastT;
 function showToast(t) { toast.textContent = t; toast.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove('on'), 1800); }
@@ -1769,10 +1772,11 @@ function applyQuality(l, why) {
   bloom.enabled = q.bloom && !(SLIDES[cur] && SLIDES[cur].nobloom);
   dotsMat.uniforms.uSize.value = 5 * q.pr * innerHeight / 1000;
   try { localStorage.setItem('kzq2', String(qLevel)); } catch (e) {}
-  if (why) showToast('Quality: ' + q.name + ' (' + why + ')');
+  if (why && started) showToast('Quality: ' + q.name + ' (' + why + ')');
+  showStartQ();
 }
 try { const sv = parseInt(localStorage.getItem('kzq2'), 10); if (sv > 0) applyQuality(sv); } catch (e) {}
-const qm = location.search.match(/q=(\w+)/); if (qm) { const i = QL.findIndex(x => x.name === qm[1]); if (i >= 0) { applyQuality(i); qAuto = false; } }
+const qm = location.search.match(/q=(\w+)/); if (qm) { const i = QL.findIndex(x => x.name === qm[1]); if (i >= 0) { qAuto = false; applyQuality(i); } }
 let fpsN = 0, fpsT = clock(), slow = 0;
 function watchFps() {
   fpsN++;
@@ -1804,7 +1808,16 @@ function frame() {
 }
 const m0 = location.hash.match(/^#(\d+)/);
 setMode('land'); snapHex();
-if (m0) goTo(parseInt(m0[1], 10) - 1, { instant: true, force: true }); else goTo(0, { intro: true });
+document.body.classList.add('prestart'); showStartQ();
+function startShow() {
+  if (started) return; started = true;
+  document.getElementById('start').classList.add('off');
+  document.body.classList.remove('prestart');
+  lastNav = tNow;
+  if (m0) goTo(parseInt(m0[1], 10) - 1, { instant: true, force: true }); else goTo(0, { intro: true });
+}
+document.getElementById('startBtn').addEventListener('click', e => { e.stopPropagation(); startShow(); });
+addEventListener('keydown', e => { if (!started && ['Enter', ' ', 'ArrowRight'].includes(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); startShow(); } }, true);
 (function warm() {
   const vis = []; for (const sc of Object.values(W)) sc.traverse(o => { vis.push([o, o.visible]); o.visible = true; o.traverse(x => { if (x.material) (Array.isArray(x.material) ? x.material : [x.material]).forEach(m => { if (m.map) renderer.initTexture(m.map); }); }); });
   for (const sc of Object.values(W)) { if (sc.background && sc.background.isTexture) renderer.initTexture(sc.background); renderer.compile(sc, camera); }
